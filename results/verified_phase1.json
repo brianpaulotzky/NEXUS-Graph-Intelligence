@@ -1,0 +1,68 @@
+{
+  "nodes": 203769,
+  "edges": 234355,
+  "unknown": 157205,
+  "splits": {
+    "train": {
+      "n": 26905,
+      "positive": 2954
+    },
+    "validation": {
+      "n": 2989,
+      "positive": 508
+    },
+    "test": {
+      "n": 16670,
+      "positive": 1083
+    }
+  },
+  "sha256": {
+    "elliptic_txs_features.csv": "fd7f83573443c9e302e371d3f110e3b6224160f5d1ed8a287757936127800ff0",
+    "elliptic_txs_classes.csv": "93e2e7b2405c735ba752bf6ba06b947561deddd1f5a8fc91e46f6a4c0e439493",
+    "elliptic_txs_edgelist.csv": "a35053ba68a98e4382cae2ba65b9d9e36b23b6439e02dff084971b1b72a5156e"
+  },
+  "models": {
+    "Prevalence": {
+      "ap": 0.06496700659868027,
+      "roc_auc": 0.5,
+      "brier": 0.06275572876469206,
+      "precision": 0.06496700659868027,
+      "recall": 1,
+      "f1": 0.12200754802005295,
+      "threshold": 0.10979371863965806,
+      "fit_seconds": 0
+    },
+    "Logistic regression": {
+      "ap": 0.203938362818261,
+      "roc_auc": 0.8460379743258597,
+      "brier": 0.2642578929945149,
+      "precision": 0.289009009009009,
+      "recall": 0.7405355493998154,
+      "f1": 0.4157594608605495,
+      "threshold": 0.8766990990404779,
+      "fit_seconds": 3.4699113480000037
+    },
+    "Random forest": {
+      "ap": 0.7791486823813133,
+      "roc_auc": 0.9023600058315044,
+      "brier": 0.035147418723459986,
+      "precision": 0.8387096774193549,
+      "recall": 0.7202216066481995,
+      "f1": 0.7749627421758569,
+      "threshold": 0.5914723349774204,
+      "fit_seconds": 4.635962394000003
+    },
+    "Graph degree RF": {
+      "ap": 0.7796394532014475,
+      "roc_auc": 0.9018405967375445,
+      "brier": 0.03545035945454628,
+      "precision": 0.8538461538461538,
+      "recall": 0.7174515235457064,
+      "f1": 0.7797290516808831,
+      "threshold": 0.6012026864723695,
+      "fit_seconds": 4.572294470999992
+    }
+  },
+  "source_run": 51249810433,
+  "artifact_id": 17627103516
+}
