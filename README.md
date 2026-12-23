@@ -215,3 +215,6 @@ PSI describes marginal distribution changes, not causal explanations; anonymous 
 All dataset hashes match. Maxima/minima are descriptive, not a single model or independent model selection. No workflow failures. Reused test data, unadjusted bootstrap intervals, validation reuse and same-step availability remain limitations. Hybrid timing zero is unmeasured incremental cost, not total training time.
 
 Evidence: [successful run](https://github.com/brianpaulotzky/NEXUS-Graph-Intelligence/actions/runs/51384296832), [all scalar results, 281 SHAP features and per-step metrics](results/verified_phase4.json), full curves in nexus-phase4 workflow artifact.
+
+## Phase 5 — Interactive dashboard (deployment pending)
+[GitHub Pages dashboard](https://brianpaulotzky.github.io/NEXUS-Graph-Intelligence/). Permanent dark mode, teal header, one four-color KPI block, phase/model selectors, measured ROC/PR curves, cross-phase comparisons, TreeSHAP and temporal drift. Build verifies scalar metrics and hashes against all four workflow artifacts and tests mobile browser behavior in both device themes. Pages must be enabled with GitHub Actions as source. Curve artifacts have finite retention; durable curve archival remains a release task.
