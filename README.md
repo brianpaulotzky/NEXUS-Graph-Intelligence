@@ -86,5 +86,47 @@ Neighbor aggregation improves AP across both families and all three matched seed
 
 Evidence: [successful workflow](https://github.com/brianpaulotzky/NEXUS-Graph-Intelligence/actions/runs/51268015130), [all scalar metrics, per-time-step results and hashes](results/verified_phase2.json). Full PR/ROC arrays in workflow artifact nexus-phase2.
 
-## Phase 3 — Neural graph benchmark (execution pending)
-MLP, GraphSAGE, receiver-normalized GCN variant and single-head GAT, two layers with 32 hidden units, dropout 0.2, Adam, three seeds (42–44), up to 60 epochs and validation AP early stopping (patience 10). Fit scaler on labeled training rows only. Separate cumulative graph snapshots through steps 30, 34 and 49; messages flow only from same/earlier time to receiver. Receiver-only GCN normalization avoids future-dependent source degree; this is not canonical symmetric GCN. Same-step batch availability assumed. Unknown labels never used as targets. Validation F1 thresholds; test AP, ROC-AUC, F1, precision, recall, Brier and curves. Paired 300 time-block bootstrap comparisons against seed-42 MLP are exploratory. Architectures share hidden width but not parameter counts; fixed hyperparameters are not exhaustive tuning. Reused Phase 1/2 test set limits independent claims. CPU execution. Results pending.
+## Phase 3 — Neural graph benchmark (verified)
+MLP, GraphSAGE, receiver-normalized GCN variant and single-head GAT, two layers with 32 hidden units, dropout 0.2, Adam, three seeds (42–44), up to 60 epochs and validation AP early stopping (patience 10). Fit scaler on labeled training rows only. Separate cumulative graph snapshots through steps 30, 34 and 49; messages flow only from same/earlier time to receiver. Receiver-only GCN normalization avoids future-dependent source degree; this is not canonical symmetric GCN. Same-step batch availability assumed. Unknown labels never used as targets. Validation F1 thresholds; test AP, ROC-AUC, F1, precision, recall, Brier and curves. Paired 300 time-block bootstrap comparisons against seed-42 MLP are exploratory. Architectures share hidden width but not parameter counts; fixed hyperparameters are not exhaustive tuning. Reused Phase 1/2 test set limits independent claims. CPU execution completed successfully.
+
+### Verified neural results (three-seed means)
+| Model | ap | roc_auc | precision | recall | f1 | brier | validation_ap | fit_seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| MLP | 0.6420 | 0.8516 | 0.8626 | 0.6193 | 0.7173 | 0.0501 | 0.6903 | 2.8748 |
+| GCN | 0.3687 | 0.7761 | 0.3147 | 0.4161 | 0.3557 | 0.0593 | 0.7772 | 12.4547 |
+| GraphSAGE | 0.3882 | 0.7811 | 0.3917 | 0.3730 | 0.3769 | 0.0543 | 0.7852 | 15.1330 |
+| GAT | 0.1871 | 0.7054 | 0.1726 | 0.2976 | 0.2158 | 0.0759 | 0.6212 | 15.8162 |
+
+### All neural runs
+| Model | ap | roc_auc | precision | recall | f1 | brier | validation_ap | fit_seconds | threshold | best_epoch |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MLP seed 42 | 0.6420 | 0.8491 | 0.9153 | 0.6085 | 0.7310 | 0.0492 | 0.6949 | 2.6068 | 0.3787 | 60.0000 |
+| MLP seed 43 | 0.6715 | 0.8529 | 0.9553 | 0.6122 | 0.7462 | 0.0472 | 0.7245 | 3.4601 | 0.3915 | 60.0000 |
+| MLP seed 44 | 0.6125 | 0.8527 | 0.7173 | 0.6371 | 0.6748 | 0.0538 | 0.6515 | 2.5575 | 0.3345 | 60.0000 |
+| GCN seed 42 | 0.4066 | 0.7948 | 0.3862 | 0.4137 | 0.3995 | 0.0576 | 0.8236 | 12.4165 | 0.3963 | 60.0000 |
+| GCN seed 43 | 0.3996 | 0.7890 | 0.2978 | 0.4829 | 0.3684 | 0.0612 | 0.7794 | 12.4078 | 0.3521 | 60.0000 |
+| GCN seed 44 | 0.2998 | 0.7443 | 0.2601 | 0.3518 | 0.2991 | 0.0591 | 0.7286 | 12.5397 | 0.2917 | 60.0000 |
+| GraphSAGE seed 42 | 0.2146 | 0.6985 | 0.2822 | 0.1699 | 0.2121 | 0.0584 | 0.6921 | 7.3684 | 0.2446 | 13.0000 |
+| GraphSAGE seed 43 | 0.4535 | 0.8201 | 0.4084 | 0.4737 | 0.4386 | 0.0533 | 0.8220 | 19.1699 | 0.3685 | 59.0000 |
+| GraphSAGE seed 44 | 0.4963 | 0.8246 | 0.4845 | 0.4755 | 0.4800 | 0.0513 | 0.8414 | 18.8606 | 0.3862 | 60.0000 |
+| GAT seed 42 | 0.2676 | 0.7502 | 0.1994 | 0.4460 | 0.2756 | 0.0740 | 0.6531 | 18.3743 | 0.3177 | 60.0000 |
+| GAT seed 43 | 0.2079 | 0.7537 | 0.2734 | 0.3878 | 0.3207 | 0.0842 | 0.6915 | 19.0445 | 0.4681 | 60.0000 |
+| GAT seed 44 | 0.0860 | 0.6124 | 0.0450 | 0.0591 | 0.0511 | 0.0695 | 0.5190 | 10.0298 | 0.2586 | 23.0000 |
+
+### Paired bootstrap versus MLP (seed 42, AP percentage points)
+| Model | Delta | Exploratory 95% interval |
+|---|---:|---:|
+| GCN | -23.54 | -39.20 to -9.13 |
+| GraphSAGE | -42.74 | -56.28 to -26.56 |
+| GAT | -37.44 | -50.34 to -22.12 |
+
+### Cross-phase best observed metrics (different configurations may attain each maximum)
+| Model | ap | roc_auc | f1 | precision | recall |
+|---|---:|---:|---:|---:|---:|
+| Phase 1 | 0.7796 | 0.9024 | 0.7797 | 0.8538 | 0.7405 |
+| Phase 2 | 0.7972 | 0.9345 | 0.8006 | 0.9505 | 0.7304 |
+| Phase 3 | 0.6715 | 0.8529 | 0.7462 | 0.9553 | 0.6371 |
+
+All dataset hashes match across phases. Phase 2 remains the strongest descriptive benchmark. All tested GNNs underperform the MLP in mean AP; seed-42 intervals exclude zero in the negative direction. This is not evidence that all GNN architectures fail. Validation-to-test degradation suggests temporal distribution shift, but causality is untested. Investigate local residual paths, directed relation-specific aggregation, longer validation-only tuning (many runs peak at epoch 60), and untouched external evaluation. Same-step availability, reused test data, unequal parameter counts and unadjusted exploratory intervals limit conclusions. No workflow failures; nonblocking Node deprecation warnings.
+
+Evidence: [successful run](https://github.com/brianpaulotzky/NEXUS-Graph-Intelligence/actions/runs/51381495237), [full curves artifact](https://github.com/brianpaulotzky/NEXUS-Graph-Intelligence/actions/runs/51381495237/artifacts/17682958036), [permanent results](results/verified_phase3.json).
