@@ -1,0 +1,31 @@
+name: NEXUS Phase 3 benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [phase3.py, requirements-phase3.txt, requirements.txt, .github/workflows/phase3.yml]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -r requirements.txt
+          pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install torch-geometric==2.6.1
+      - run: python -m py_compile phase3.py
+      - name: Download public Elliptic release
+        run: |
+          curl --fail --location --retry 2 --max-time 300 'https://www.kaggle.com/api/v1/datasets/download/ellipticco/elliptic-data-set' -o /tmp/elliptic.zip
+          unzip -q /tmp/elliptic.zip -d /tmp/elliptic
+      - run: python phase3.py /tmp/elliptic
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-phase3
+          path: artifacts/metrics.json
