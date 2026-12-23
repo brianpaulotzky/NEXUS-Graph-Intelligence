@@ -1,0 +1,87 @@
+name: Deploy NEXUS dashboard
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['site/**','results/**','.github/workflows/pages.yml']
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: nexus-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retrieve measured curves and verify scalar evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51249810433 -n nexus-phase1 -D /tmp/p1
+          gh run download 51268015130 -n nexus-phase2 -D /tmp/p2
+          gh run download 51381495237 -n nexus-phase3 -D /tmp/p3
+          gh run download 51384296832 -n nexus-phase4 -D /tmp/p4
+          python - <<'PY'
+          import json, pathlib, shutil, math
+          for p in range(1,5):
+              src=pathlib.Path(f'results/verified_phase{p}.json')
+              d=json.loads(src.read_text())
+              files=list(pathlib.Path(f'/tmp/p{p}').rglob('metrics.json'))
+              assert len(files)==1,files
+              a=json.loads(files[0].read_text())
+              assert a['sha256']==d['sha256']
+              assert set(a['models'])==set(d['models'])
+              for n,m in a['models'].items():
+                  for k in ['ap','roc_auc','f1','precision','recall','brier']:
+                      assert math.isclose(m[k],d['models'][n][k],abs_tol=1e-12)
+                  for k in ['roc','pr']:
+                      assert len(m[k][0])==len(m[k][1])>1
+              shutil.copyfile(src,f'site/phase{p}.json')
+              pathlib.Path(f'site/curves{p}.json').write_text(json.dumps({'models':{n:{k:m[k] for k in ['roc','pr']} for n,m in a['models'].items()}}))
+          PY
+      - name: Browser validation
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8765 --directory site &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              for theme in ['light','dark']:
+                  page=b.new_page(viewport={'width':390,'height':844},color_scheme=theme)
+                  page.goto('http://localhost:8765')
+                  page.wait_for_function("document.querySelector('#status').textContent.startsWith('Verified results')")
+                  assert page.locator('body').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(11, 18, 32)'
+                  assert page.locator('header').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(45, 212, 191)'
+                  assert page.locator('#summary .metric').evaluate_all("(es)=>es.map(e=>getComputedStyle(e).color)")==['rgb(167, 139, 250)','rgb(251, 191, 36)','rgb(251, 113, 133)','rgb(52, 211, 153)']
+                  for phase in ['1','2','3','4']:
+                      page.select_option('#phase',phase)
+                      for option in page.locator('#model option').all():
+                          page.select_option('#model',option.get_attribute('value') or option.inner_text())
+                          assert page.locator('#roc polyline').count()==1
+                          assert page.locator('#pr polyline').count()==1
+                  assert page.locator('#shap .bar').count()==10
+                  page.select_option('#driftMetric','mean_psi')
+                  assert page.locator('#drift polyline').count()==1
+                  assert page.locator('#driftTable tr').count()==16
+                  page.close()
+              b.close()
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - run: sleep 20
+      - uses: actions/deploy-pages@v4
+        id: deployment
