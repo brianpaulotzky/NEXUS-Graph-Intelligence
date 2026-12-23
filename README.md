@@ -131,5 +131,87 @@ All dataset hashes match across phases. Phase 2 remains the strongest descriptiv
 
 Evidence: [successful run](https://github.com/brianpaulotzky/NEXUS-Graph-Intelligence/actions/runs/51381495237), [full curves artifact](https://github.com/brianpaulotzky/NEXUS-Graph-Intelligence/actions/runs/51381495237/artifacts/17682958036), [permanent results](results/verified_phase3.json).
 
-## Phase 4 — Residual models, hybrid and explainability (execution pending)
-Twelve residual neural runs (MLP, receiver-normalized GCN, GraphSAGE, GAT; seeds 42–44), up to 120 epochs, patience 15. Local hidden and output skip connections preserve transaction features. Refit seed-42 one-hop XGBoost with separate incoming/outgoing means. Select neural run and convex blend weight from {0,.25,.5,.75,1} using validation AP only; zero weight is allowed. Fit logistic calibration on validation logits, then choose F1 thresholds on validation. Report test metrics, curves, per-step AP, paired time-block bootstrap versus XGB, train-quantile PSI for 93 local features by test step, and TreeSHAP mean absolute attribution on 1,000 randomly sampled test rows for the XGB component only (not causal, not hybrid attribution). Hybrid and calibration fit_seconds are placeholders for unmeasured incremental time, not total training cost. Validation reused for selection and calibration; test reused across phases, external validation remains outstanding. Residual neural edges still combine directions under same/earlier-time constraint; relation-specific neural layers not implemented in this phase. Results pending.
+## Phase 4 — Residual models, hybrid and explainability (verified)
+Twelve residual neural runs (MLP, receiver-normalized GCN, GraphSAGE, GAT; seeds 42–44), up to 120 epochs, patience 15. Local hidden and output skip connections preserve transaction features. Refit seed-42 one-hop XGBoost with separate incoming/outgoing means. Select neural run and convex blend weight from {0,.25,.5,.75,1} using validation AP only; zero weight is allowed. Fit logistic calibration on validation logits, then choose F1 thresholds on validation. Report test metrics, curves, per-step AP, paired time-block bootstrap versus XGB, train-quantile PSI for 93 local features by test step, and TreeSHAP mean absolute attribution on 1,000 randomly sampled test rows for the XGB component only (not causal, not hybrid attribution). Hybrid and calibration fit_seconds are placeholders for unmeasured incremental time, not total training cost. Validation reused for selection and calibration; test reused across phases, external validation remains outstanding. Residual neural edges still combine directions under same/earlier-time constraint; relation-specific neural layers not implemented in this phase. Execution completed successfully.
+### Residual neural means
+| Model | ap | roc_auc | f1 | precision | recall | brier | validation_ap | fit_seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| MLP | 0.5702 | 0.8593 | 0.6033 | 0.5931 | 0.6491 | 0.0430 | 0.8200 | 6.1864 |
+| GCN | 0.5871 | 0.8627 | 0.5193 | 0.4785 | 0.6251 | 0.0521 | 0.8794 | 23.4513 |
+| GraphSAGE | 0.6565 | 0.8712 | 0.6447 | 0.6499 | 0.6405 | 0.0438 | 0.9141 | 33.2739 |
+| GAT | 0.4591 | 0.8442 | 0.5102 | 0.4425 | 0.6033 | 0.0641 | 0.8373 | 36.3671 |
+
+### All Phase 4 configurations
+| Model | ap | roc_auc | f1 | precision | recall | brier | validation_ap | fit_seconds | threshold | best_epoch |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MLP seed 42 | 0.6284 | 0.8639 | 0.5368 | 0.4379 | 0.6934 | 0.0385 | 0.8350 | 7.1235 | 0.2872 | 120.0000 |
+| MLP seed 43 | 0.6020 | 0.8637 | 0.6068 | 0.5480 | 0.6796 | 0.0417 | 0.8580 | 6.9084 | 0.3817 | 120.0000 |
+| MLP seed 44 | 0.4804 | 0.8502 | 0.6663 | 0.7934 | 0.5743 | 0.0486 | 0.7670 | 4.5274 | 0.5654 | 64.0000 |
+| GCN seed 42 | 0.6317 | 0.8701 | 0.6183 | 0.7040 | 0.5512 | 0.0438 | 0.9108 | 23.2613 | 0.5344 | 120.0000 |
+| GCN seed 43 | 0.5729 | 0.8593 | 0.5048 | 0.4082 | 0.6611 | 0.0557 | 0.8714 | 23.5044 | 0.4171 | 120.0000 |
+| GCN seed 44 | 0.5567 | 0.8588 | 0.4348 | 0.3234 | 0.6630 | 0.0567 | 0.8559 | 23.5883 | 0.3557 | 120.0000 |
+| GraphSAGE seed 42 | 0.6761 | 0.8771 | 0.6500 | 0.6518 | 0.6482 | 0.0428 | 0.9120 | 35.4173 | 0.4963 | 120.0000 |
+| GraphSAGE seed 43 | 0.6688 | 0.8729 | 0.6421 | 0.6265 | 0.6584 | 0.0449 | 0.9140 | 35.1300 | 0.4859 | 120.0000 |
+| GraphSAGE seed 44 | 0.6246 | 0.8636 | 0.6419 | 0.6714 | 0.6150 | 0.0437 | 0.9163 | 29.2742 | 0.4750 | 83.0000 |
+| GAT seed 42 | 0.5817 | 0.8649 | 0.5519 | 0.4676 | 0.6731 | 0.0486 | 0.8158 | 36.3774 | 0.3446 | 120.0000 |
+| GAT seed 43 | 0.3932 | 0.8443 | 0.5020 | 0.4348 | 0.5937 | 0.0733 | 0.8529 | 36.4895 | 0.5372 | 113.0000 |
+| GAT seed 44 | 0.4023 | 0.8236 | 0.4769 | 0.4252 | 0.5429 | 0.0703 | 0.8431 | 36.2344 | 0.5233 | 120.0000 |
+| XGB one-hop | 0.7952 | 0.9315 | 0.7665 | 0.8120 | 0.7258 | 0.0257 | 0.9929 | 2.2065 | 0.4918 | — |
+| Hybrid | 0.7952 | 0.9315 | 0.7665 | 0.8120 | 0.7258 | 0.0257 | 0.9929 | 0.0000 | 0.4918 | — |
+| Calibrated hybrid | 0.7952 | 0.9315 | 0.7665 | 0.8120 | 0.7258 | 0.0245 | 0.9929 | 0.0000 | 0.4581 | — |
+
+### Paired bootstrap versus XGB one-hop (AP percentage points)
+| Model | Delta | Exploratory 95% interval | Replicates |
+|---|---:|---:|---:|
+| Hybrid | 0.00 | 0.00 to 0.00 | 300 |
+| Calibrated hybrid | 0.00 | 0.00 to 0.00 | 300 |
+| GraphSAGE seed 44 | -17.05 | -27.30 to -11.51 | 300 |
+
+Validation selected GraphSAGE seed 44 but assigned it zero ensemble weight. Hybrid is therefore XGB alone, not evidence of ensemble improvement. Logistic calibration reduced Brier from 0.0257462 to 0.0245450 with unchanged ranking and thresholded metrics. Phase 2 best Brier remains lower. Residual GNN mean AP improved versus Phase 3, but longer training and architecture changes are confounded. Residual MLP mean AP declined. Phase 4 XGB refit differs slightly from Phase 2 due to numerical implementation differences in aggregation; exact cause not isolated.
+
+### Top ten TreeSHAP features (mean absolute raw-margin attribution)
+| Feature | Mean absolute SHAP |
+|---|---:|
+| local_52 | 0.607686 |
+| local_40 | 0.433745 |
+| local_64 | 0.418967 |
+| local_89 | 0.386635 |
+| local_58 | 0.327748 |
+| local_57 | 0.297017 |
+| local_1 | 0.283395 |
+| local_4 | 0.281556 |
+| local_15 | 0.268217 |
+| local_0 | 0.246132 |
+
+### Temporal drift on labeled test rows
+| Time step | Mean PSI | Max PSI | Labeled n | Positive n | XGB AP |
+|---|---:|---:|---:|---:|---:|
+| 35 | 0.3362 | 4.6170 | 1341 | 182 | 0.9896 |
+| 36 | 0.4483 | 5.4157 | 1708 | 33 | 0.9774 |
+| 37 | 0.4038 | 4.0062 | 498 | 40 | 0.8165 |
+| 38 | 0.3671 | 4.7416 | 756 | 111 | 0.9558 |
+| 39 | 0.6753 | 6.2060 | 1183 | 81 | 0.9595 |
+| 40 | 0.3170 | 5.4673 | 1211 | 112 | 0.7741 |
+| 41 | 0.3018 | 5.8157 | 1132 | 116 | 0.9603 |
+| 42 | 0.3403 | 3.6254 | 2154 | 239 | 0.8972 |
+| 43 | 0.4979 | 4.6534 | 1370 | 24 | 0.0442 |
+| 44 | 0.4558 | 2.9728 | 1591 | 24 | 0.0456 |
+| 45 | 0.2521 | 1.9624 | 1221 | 5 | 0.0094 |
+| 46 | 0.4342 | 6.5032 | 712 | 2 | 0.2577 |
+| 47 | 0.2415 | 4.2421 | 846 | 22 | 0.0343 |
+| 48 | 0.3218 | 3.0977 | 471 | 36 | 0.1868 |
+| 49 | 0.4137 | 3.2638 | 476 | 56 | 0.2245 |
+
+PSI describes marginal distribution changes, not causal explanations; anonymous feature IDs lack semantic interpretation. Sparse positive counts make per-step AP unstable. SHAP is for the XGB component only.
+
+### Four-phase best observed metrics (excluding prevalence baseline)
+| Model | ap | roc_auc | f1 | precision | recall | brier |
+|---|---:|---:|---:|---:|---:|---:|
+| Phase 1 | 0.7796 | 0.9024 | 0.7797 | 0.8538 | 0.7405 | 0.0351 |
+| Phase 2 | 0.7972 | 0.9345 | 0.8006 | 0.9505 | 0.7304 | 0.0226 |
+| Phase 3 | 0.6715 | 0.8529 | 0.7462 | 0.9553 | 0.6371 | 0.0472 |
+| Phase 4 | 0.7952 | 0.9315 | 0.7665 | 0.8120 | 0.7258 | 0.0245 |
+
+All dataset hashes match. Maxima/minima are descriptive, not a single model or independent model selection. No workflow failures. Reused test data, unadjusted bootstrap intervals, validation reuse and same-step availability remain limitations. Hybrid timing zero is unmeasured incremental cost, not total training time.
+
+Evidence: [successful run](https://github.com/brianpaulotzky/NEXUS-Graph-Intelligence/actions/runs/51384296832), [all scalar results, 281 SHAP features and per-step metrics](results/verified_phase4.json), full curves in nexus-phase4 workflow artifact.
