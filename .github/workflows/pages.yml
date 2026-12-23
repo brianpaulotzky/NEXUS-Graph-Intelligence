@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ['site/**','results/**','.github/workflows/pages.yml']
 permissions:
-  contents: read
+  contents: write
   actions: read
   pages: write
   id-token: write
@@ -27,6 +27,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ -f results/curves/curves1.json ] && [ -f results/curves/curves2.json ] && [ -f results/curves/curves3.json ] && [ -f results/curves/curves4.json ]; then
+            cp results/curves/curves*.json site/
+            for p in 1 2 3 4; do cp results/verified_phase$p.json site/phase$p.json; done
+            exit 0
+          fi
           gh run download 51249810433 -n nexus-phase1 -D /tmp/p1
           gh run download 51268015130 -n nexus-phase2 -D /tmp/p2
           gh run download 51381495237 -n nexus-phase3 -D /tmp/p3
@@ -49,6 +54,17 @@ jobs:
               shutil.copyfile(src,f'site/phase{p}.json')
               pathlib.Path(f'site/curves{p}.json').write_text(json.dumps({'models':{n:{k:m[k] for k in ['roc','pr']} for n,m in a['models'].items()}}))
           PY
+      - name: Archive measured curves permanently
+        run: |
+          mkdir -p results/curves
+          cp site/curves*.json results/curves/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/curves
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive verified measured ROC and PR curves"
+            git push origin HEAD:main
+          fi
       - name: Browser validation
         run: |
           pip install playwright
@@ -85,3 +101,30 @@ jobs:
       - run: sleep 20
       - uses: actions/deploy-pages@v4
         id: deployment
+
+      - name: Live public browser validation
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              for theme in ['light','dark']:
+                  page=b.new_page(viewport={'width':390,'height':844},color_scheme=theme)
+                  page.goto('https://brianpaulotzky.github.io/NEXUS-Graph-Intelligence/?release='+__import__('os').environ['GITHUB_SHA'])
+                  page.wait_for_function("document.querySelector('#status').textContent.startsWith('Verified results')")
+                  assert page.locator('body').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(11, 18, 32)'
+                  assert page.locator('header').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(45, 212, 191)'
+                  assert page.locator('#summary .metric').evaluate_all("(es)=>es.map(e=>getComputedStyle(e).color)")==['rgb(167, 139, 250)','rgb(251, 191, 36)','rgb(251, 113, 133)','rgb(52, 211, 153)']
+                  for phase in ['1','2','3','4']:
+                      page.select_option('#phase',phase)
+                      for option in page.locator('#model option').all():
+                          page.select_option('#model',option.get_attribute('value') or option.inner_text())
+                          assert page.locator('#roc polyline').count()==1
+                          assert page.locator('#pr polyline').count()==1
+                  assert page.locator('#shap .bar').count()==10
+                  page.select_option('#driftMetric','mean_psi')
+                  assert page.locator('#drift polyline').count()==1
+                  assert page.locator('#driftTable tr').count()==16
+                  page.close()
+              b.close()
+          PY
