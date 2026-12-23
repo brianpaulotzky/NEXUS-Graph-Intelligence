@@ -54,13 +54,22 @@ jobs:
               shutil.copyfile(src,f'site/phase{p}.json')
               pathlib.Path(f'site/curves{p}.json').write_text(json.dumps({'models':{n:{k:m[k] for k in ['roc','pr']} for n,m in a['models'].items()}}))
           PY
+      - name: Build real graph sample
+        run: |
+          if [ ! -f results/graph_sample.json ]; then
+            pip install -r requirements.txt
+            curl --fail --location --retry 2 --max-time 300 https://www.kaggle.com/api/v1/datasets/download/ellipticco/elliptic-data-set -o /tmp/nexus-graph.zip
+            unzip -q /tmp/nexus-graph.zip -d /tmp/nexus-graph
+            python site/build_graph_sample.py
+          fi
+          cp results/graph_sample.json site/
       - name: Archive measured curves permanently
         run: |
           mkdir -p results/curves
           cp site/curves*.json results/curves/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/curves
+          git add results/curves results/graph_sample.json
           if ! git diff --cached --quiet; then
             git commit -m "Archive verified measured ROC and PR curves"
             git push origin HEAD:main
@@ -87,6 +96,8 @@ jobs:
                           page.select_option('#model',option.get_attribute('value') or option.inner_text())
                           assert page.locator('#roc polyline').count()==1
                           assert page.locator('#pr polyline').count()==1
+                  page.wait_for_function("document.querySelectorAll('#graphSample circle').length === 500")
+                  assert page.locator('#intro').is_visible()
                   assert page.locator('#shap .bar').count()==10
                   page.select_option('#driftMetric','mean_psi')
                   assert page.locator('#drift polyline').count()==1
@@ -121,6 +132,8 @@ jobs:
                           page.select_option('#model',option.get_attribute('value') or option.inner_text())
                           assert page.locator('#roc polyline').count()==1
                           assert page.locator('#pr polyline').count()==1
+                  page.wait_for_function("document.querySelectorAll('#graphSample circle').length === 500")
+                  assert page.locator('#intro').is_visible()
                   assert page.locator('#shap .bar').count()==10
                   page.select_option('#driftMetric','mean_psi')
                   assert page.locator('#drift polyline').count()==1
