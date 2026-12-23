@@ -1,0 +1,28 @@
+name: NEXUS Phase 1 benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [benchmark.py, requirements.txt, .github/workflows/benchmark.yml]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile benchmark.py
+      - name: Download public Elliptic release
+        run: |
+          curl --fail --location --retry 2 --max-time 300 'https://www.kaggle.com/api/v1/datasets/download/ellipticco/elliptic-data-set' -o /tmp/elliptic.zip
+          unzip -q /tmp/elliptic.zip -d /tmp/elliptic
+      - run: python benchmark.py /tmp/elliptic
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-phase1
+          path: artifacts/metrics.json
