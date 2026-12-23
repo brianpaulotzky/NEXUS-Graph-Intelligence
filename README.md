@@ -216,5 +216,14 @@ All dataset hashes match. Maxima/minima are descriptive, not a single model or i
 
 Evidence: [successful run](https://github.com/brianpaulotzky/NEXUS-Graph-Intelligence/actions/runs/51384296832), [all scalar results, 281 SHAP features and per-step metrics](results/verified_phase4.json), full curves in nexus-phase4 workflow artifact.
 
-## Phase 5 — Interactive dashboard (deployment pending)
-[GitHub Pages dashboard](https://brianpaulotzky.github.io/NEXUS-Graph-Intelligence/). Permanent dark mode, teal header, one four-color KPI block, phase/model selectors, measured ROC/PR curves, cross-phase comparisons, TreeSHAP and temporal drift. Build verifies scalar metrics and hashes against all four workflow artifacts and tests mobile browser behavior in both device themes. Pages must be enabled with GitHub Actions as source. Curve artifacts have finite retention; durable curve archival remains a release task.
+## Phase 5 — Interactive dashboard (deployed)
+[GitHub Pages dashboard](https://brianpaulotzky.github.io/NEXUS-Graph-Intelligence/). Permanent dark mode, teal header, one four-color KPI block, phase/model selectors, measured ROC/PR curves, cross-phase comparisons, TreeSHAP and temporal drift. Build verifies scalar metrics and hashes against all four workflow artifacts and tests mobile browser behavior in both device themes. Pages must be enabled with GitHub Actions as source. Initial deployment succeeded in run 51386518280. Phase 6 adds durable curve archival and public browser verification.
+
+## Portfolio highlights
+- Evaluated chronological financial transaction classification on the real Elliptic graph (203,769 nodes, 234,355 edges), with temporally constrained graph features and validation-selected thresholds.
+- Achieved best observed AP 0.7972, ROC-AUC 0.9345 and F1 0.8006 across boosted-tree configurations; these are separate descriptive maxima, not one model.
+- Benchmarked MLP, GCN, GraphSAGE and GAT across repeated seeds; residual architectures improved mean GraphSAGE AP from 0.3882 to 0.6565, with training schedule changes confounded.
+- Implemented TreeSHAP, calibration, temporal drift monitoring and an interactive GitHub Pages dashboard; identified severe late-period performance degradation despite strong aggregate scores.
+
+## Phase 6 — Release validation (pending)
+Archive measured curves in version control, reuse them for future deployments, and run browser assertions against the public URL after deployment. External dataset validation and drift mitigation are future research, not completed release claims.
